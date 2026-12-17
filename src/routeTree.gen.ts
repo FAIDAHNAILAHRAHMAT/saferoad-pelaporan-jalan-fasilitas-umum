@@ -10,33 +10,119 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as MasyarakatRouteImport } from './routes/masyarakat'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminLaporanRouteImport } from './routes/admin.laporan'
+import { Route as MasyarakatIndexRouteImport } from './routes/masyarakat.index'
+import { Route as MasyarakatLaporanRouteImport } from './routes/masyarakat.laporan'
+import { Route as MasyarakatTambahRouteImport } from './routes/masyarakat.tambah'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MasyarakatRoute = MasyarakatRouteImport.update({
+  id: '/masyarakat',
+  path: '/masyarakat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLaporanRoute = AdminLaporanRouteImport.update({
+  id: '/laporan',
+  path: '/laporan',
+  getParentRoute: () => AdminRoute,
+} as any)
+const MasyarakatIndexRoute = MasyarakatIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MasyarakatRoute,
+} as any)
+const MasyarakatLaporanRoute = MasyarakatLaporanRouteImport.update({
+  id: '/laporan',
+  path: '/laporan',
+  getParentRoute: () => MasyarakatRoute,
+} as any)
+const MasyarakatTambahRoute = MasyarakatTambahRouteImport.update({
+  id: '/tambah',
+  path: '/tambah',
+  getParentRoute: () => MasyarakatRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/masyarakat': typeof MasyarakatRouteWithChildren
+  '/admin/laporan': typeof AdminLaporanRoute
+  '/masyarakat/laporan': typeof MasyarakatLaporanRoute
+  '/masyarakat/tambah': typeof MasyarakatTambahRoute
+  '/admin/': typeof AdminIndexRoute
+  '/masyarakat/': typeof MasyarakatIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin/laporan': typeof AdminLaporanRoute
+  '/masyarakat/laporan': typeof MasyarakatLaporanRoute
+  '/masyarakat/tambah': typeof MasyarakatTambahRoute
+  '/admin': typeof AdminIndexRoute
+  '/masyarakat': typeof MasyarakatIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/masyarakat': typeof MasyarakatRouteWithChildren
+  '/admin/laporan': typeof AdminLaporanRoute
+  '/masyarakat/laporan': typeof MasyarakatLaporanRoute
+  '/masyarakat/tambah': typeof MasyarakatTambahRoute
+  '/admin/': typeof AdminIndexRoute
+  '/masyarakat/': typeof MasyarakatIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/masyarakat'
+    | '/admin/laporan'
+    | '/masyarakat/laporan'
+    | '/masyarakat/tambah'
+    | '/admin/'
+    | '/masyarakat/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/admin/laporan'
+    | '/masyarakat/laporan'
+    | '/masyarakat/tambah'
+    | '/admin'
+    | '/masyarakat'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/masyarakat'
+    | '/admin/laporan'
+    | '/masyarakat/laporan'
+    | '/masyarakat/tambah'
+    | '/admin/'
+    | '/masyarakat/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  MasyarakatRoute: typeof MasyarakatRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +134,90 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/masyarakat': {
+      id: '/masyarakat'
+      path: '/masyarakat'
+      fullPath: '/masyarakat'
+      preLoaderRoute: typeof MasyarakatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/laporan': {
+      id: '/admin/laporan'
+      path: '/laporan'
+      fullPath: '/admin/laporan'
+      preLoaderRoute: typeof AdminLaporanRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/masyarakat/': {
+      id: '/masyarakat/'
+      path: '/'
+      fullPath: '/masyarakat/'
+      preLoaderRoute: typeof MasyarakatIndexRouteImport
+      parentRoute: typeof MasyarakatRoute
+    }
+    '/masyarakat/laporan': {
+      id: '/masyarakat/laporan'
+      path: '/laporan'
+      fullPath: '/masyarakat/laporan'
+      preLoaderRoute: typeof MasyarakatLaporanRouteImport
+      parentRoute: typeof MasyarakatRoute
+    }
+    '/masyarakat/tambah': {
+      id: '/masyarakat/tambah'
+      path: '/tambah'
+      fullPath: '/masyarakat/tambah'
+      preLoaderRoute: typeof MasyarakatTambahRouteImport
+      parentRoute: typeof MasyarakatRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminLaporanRoute: typeof AdminLaporanRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminLaporanRoute: AdminLaporanRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface MasyarakatRouteChildren {
+  MasyarakatLaporanRoute: typeof MasyarakatLaporanRoute
+  MasyarakatTambahRoute: typeof MasyarakatTambahRoute
+  MasyarakatIndexRoute: typeof MasyarakatIndexRoute
+}
+
+const MasyarakatRouteChildren: MasyarakatRouteChildren = {
+  MasyarakatLaporanRoute: MasyarakatLaporanRoute,
+  MasyarakatTambahRoute: MasyarakatTambahRoute,
+  MasyarakatIndexRoute: MasyarakatIndexRoute,
+}
+
+const MasyarakatRouteWithChildren = MasyarakatRoute._addFileChildren(
+  MasyarakatRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
+  MasyarakatRoute: MasyarakatRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Demo data and the signed-in demo user live in memory in `src/hooks/use-app.tsx` (no backend); pure report rules live in `src/lib/reports.ts` with tests in `src/test/`. Why: the user chose demo accounts over real ones.
+- Role areas are layout routes (`admin.tsx`, `masyarakat.tsx`) wrapped in `RoleGate`; new role-only pages go under them. Why: one place enforces who sees what.
