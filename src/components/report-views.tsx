@@ -74,6 +74,7 @@ export function ReportList({
               <th className="px-4 py-3 font-semibold">Jenis Kerusakan</th>
               <th className="px-4 py-3 font-semibold">Lokasi</th>
               <th className="px-4 py-3 font-semibold">Tanggal</th>
+              <th className="px-4 py-3 font-semibold">Deskripsi</th>
               <th className="px-4 py-3 font-semibold">Status</th>
               <th className="px-4 py-3 text-right font-semibold">Aksi</th>
             </tr>
@@ -84,8 +85,11 @@ export function ReportList({
                 <td className="whitespace-nowrap px-4 py-3 font-semibold text-primary">{r.id}</td>
                 {showReporter ? <td className="px-4 py-3">{r.reporterName}</td> : null}
                 <td className="px-4 py-3">{r.type}</td>
-                <td className="max-w-56 truncate px-4 py-3 text-muted-foreground">{r.location}</td>
+                <td className="max-w-48 truncate px-4 py-3 text-muted-foreground">{r.location}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{formatDate(r.date)}</td>
+                <td className="max-w-56 px-4 py-3 text-muted-foreground">
+                  <span className="line-clamp-2 min-w-48">{r.description}</span>
+                </td>
                 <td className="px-4 py-3">
                   <StatusBadge status={r.status} />
                 </td>
@@ -121,6 +125,7 @@ export function ReportList({
                 <MapPin className="mt-0.5 size-4 shrink-0" />
                 <span className="min-w-0">{r.location}</span>
               </p>
+              <p className="mt-2 line-clamp-2 text-sm text-foreground">{r.description}</p>
               <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted-foreground">
                 <span className="min-w-0 truncate">
                   {formatDate(r.date)}
@@ -210,6 +215,18 @@ function DetailBody({
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Deskripsi kerusakan</p>
           <p className="mt-1 leading-relaxed text-foreground">{report.description}</p>
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Foto kerusakan</p>
+          {report.photo ? (
+            <img
+              src={report.photo}
+              alt={`Foto kerusakan ${report.id}`}
+              className="mt-2 max-h-72 w-full rounded-xl border border-border object-cover"
+            />
+          ) : (
+            <p className="mt-1 text-muted-foreground">Tidak ada foto dilampirkan.</p>
+          )}
         </div>
 
         {onSaveStatus ? (

@@ -1,5 +1,6 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { ImagePlus, X } from "lucide-react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/app-shell";
@@ -9,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useApp } from "@/hooks/use-app";
+import { compressPhoto } from "@/lib/photo";
 import { DAMAGE_TYPES } from "@/lib/reports";
 
 export const Route = createFileRoute("/masyarakat/tambah")({
@@ -39,23 +41,45 @@ function NewReport() {
   const [location, setLocation] = useState("");
   const [date, setDate] = useState(todayIso);
   const [description, setDescription] = useState("");
+  const [photo, setPhoto] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const handlePhoto = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setErrors((prev) => ({ ...prev, photo: "Berkas harus berupa gambar (JPG atau PNG)." }));
+      return;
+    }
+    try {
+      setPhoto(await compressPhoto(file));
+      setErrors((prev) => {
+        const { photo: _removed, ...rest } = prev;
+        return rest;
+      });
+    } catch {
+      setErrors((prev) => ({ ...prev, photo: "Foto tidak bisa dibaca. Coba foto lain." }));
+    }
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const next: Record<string, string> = {};
     if (!type) next["type"] = "Pilih jenis kerusakan.";
     if (location.trim().length < 5) next["location"] = "Tuliskan lokasi dengan jelas (minimal 5 huruf).";
-    if (!date) next["date"] = "Pilih tanggal laporan.";
+    if (!date) next["date"] = "Pilih tanggal kejadian.";
     else if (date > todayIso()) next["date"] = "Tanggal tidak boleh melebihi hari ini.";
     if (description.trim().length < 10) next["description"] = "Jelaskan kerusakan minimal 10 huruf.";
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
-    const report = addReport({ type, location, date, description });
+    const report = addReport({ type, location, date, description, ...(photo ? { photo } : {}) });
     if (report) {
       toast.success(`Laporan ${report.id} berhasil dikirim`);
       void navigate({ to: "/masyarakat/laporan" });
+    } else {
+      toast.error("Laporan gagal disimpan. Coba kirim tanpa foto atau dengan foto yang lebih kecil.");
     }
   };
 
@@ -91,7 +115,7 @@ function NewReport() {
             <FieldError message={errors["type"]} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="tanggal">Tanggal laporan</Label>
+            <Label htmlFor="tanggal">Tanggal kejadian</Label>
             <Input id="tanggal" type="date" max={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} />
             <FieldError message={errors["date"]} />
           </div>
@@ -120,6 +144,36 @@ function NewReport() {
             onChange={(e) => setDescription(e.target.value)}
           />
           <FieldError message={errors["description"]} />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="foto">Foto kerusakan (opsional)</Label>
+          {photo ? (
+            <div className="relative overflow-hidden rounded-xl border border-border">
+              <img src={photo} alt="Pratinjau foto kerusakan" className="max-h-64 w-full object-cover" />
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                className="absolute right-2 top-2"
+                onClick={() => setPhoto(null)}
+              >
+                <X className="size-4" /> Hapus foto
+              </Button>
+            </div>
+          ) : (
+            <label
+              htmlFor="foto"
+              className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-border bg-muted px-4 py-6 text-center text-sm text-muted-foreground transition-colors hover:bg-secondary"
+            >
+              <ImagePlus className="size-6 text-primary" />
+              <span>
+                <span className="font-semibold text-primary">Pilih foto</span> kerusakan dari perangkat Anda
+              </span>
+            </label>
+          )}
+          <input id="foto" type="file" accept="image/*" className="sr-only" onChange={handlePhoto} />
+          <FieldError message={errors["photo"]} />
         </div>
 
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
